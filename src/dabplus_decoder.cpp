@@ -432,11 +432,14 @@ AACDecoderFAAD2::AACDecoderFAAD2(SubchannelSinkObserver* observer, SuperframeFor
 		throw std::runtime_error("AACDecoderFAAD2: error while NeAACDecSetConfiguration");
 
 	// init decoder
-	unsigned long output_sr;
-	unsigned char output_ch;
 	long int init_result = NeAACDecInit2(handle, asc, asc_len, &output_sr, &output_ch);
 	if(init_result != 0)
 		throw std::runtime_error("AACDecoderFAAD2: error while NeAACDecInit2: " + std::string(NeAACDecGetErrorMessage(-init_result)));
+
+	// PS is only signalled implicitly, so libfaad2 reports the mono core here
+	// but will output stereo (see DecodeFrame)
+	if(sf_format.ps_flag && output_ch == 1)
+		output_ch = 2;
 
 	observer->StartAudio(output_sr, output_ch);
 }
@@ -457,6 +460,26 @@ void AACDecoderFAAD2::DecodeFrame(uint8_t *data, size_t len) {
 
 	if(dec_frameinfo.bytesconsumed != len)
 		throw std::runtime_error("AACDecoderFAAD2: NeAACDecDecode did not consume all bytes");
+
+	// With HE-AAC v2 the AudioSpecificConfig signals the mono core only, so
+	// NeAACDecInit2() reports one channel, but libfaad2 outputs stereo once it
+	// detects Parametric Stereo. Follow the actual output format, otherwise
+	// stereo samples are played on a mono output (audio buffer overflow,
+	// distorted audio).
+	if(dec_frameinfo.samples > 0 && dec_frameinfo.channels == 1 && output_ch == 2 && dec_frameinfo.samplerate == output_sr) {
+		// mono frame (e.g. before PS was detected) on a stereo output: duplicate
+		const int16_t *in = (const int16_t*) output_frame;
+		upmix_buffer.resize(dec_frameinfo.samples * 2);
+		for(unsigned long i = 0; i < dec_frameinfo.samples; i++)
+			upmix_buffer[2 * i] = upmix_buffer[2 * i + 1] = in[i];
+		observer->PutAudio((const uint8_t*) upmix_buffer.data(), upmix_buffer.size() * 2);
+		return;
+	}
+	if(dec_frameinfo.samples > 0 && (dec_frameinfo.channels != output_ch || dec_frameinfo.samplerate != output_sr)) {
+		output_ch = dec_frameinfo.channels;
+		output_sr = dec_frameinfo.samplerate;
+		observer->StartAudio(output_sr, output_ch);
+	}
 
 	observer->PutAudio(output_frame, dec_frameinfo.samples * 2);
 }
