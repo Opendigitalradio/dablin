@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #if !(defined(DABLIN_AAC_FAAD2) ^ defined(DABLIN_AAC_FDKAAC))
 #error "You must select a AAC decoder by defining either DABLIN_AAC_FAAD2 or DABLIN_AAC_FDKAAC!"
@@ -105,6 +106,9 @@ class AACDecoderFAAD2 : public AACDecoder {
 private:
 	NeAACDecHandle handle;
 	NeAACDecFrameInfo dec_frameinfo;
+	unsigned long output_sr;
+	unsigned char output_ch;
+	std::vector<int16_t> upmix_buffer;
 public:
 	AACDecoderFAAD2(SubchannelSinkObserver* observer, SuperframeFormat sf_format);
 	~AACDecoderFAAD2();
