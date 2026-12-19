@@ -58,6 +58,9 @@ Use default gain for DAB live source (instead of auto gain)
 .B \-p
 Output raw PCM to stdout instead of using SDL
 .TP
+.B \-T
+Print Dynamic Label (DLS) updates to stderr
+.TP
 .B \-w
 Output RIFF WAVE with PCM to stdout instead of using SDL (useful only on Little Endian)
 .TP
@@ -66,6 +69,9 @@ Output untouched audio stream to stdout instead of using SDL
 .TP
 .B \-I
 Don't catch up on stream after interruption
+.TP
+.B \-L
+Enable loose behaviour (e.g. PAD conformance)
 .TP
 .B \-F
 Disable dynamic FIC messages (dynamic PTY, announcements)

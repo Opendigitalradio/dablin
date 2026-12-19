@@ -20,6 +20,8 @@ list(APPEND dablin_sources
 
 set(dablin_cli_sources
     dablin.cpp
+    mot_manager.cpp
+    pad_decoder.cpp
     )
 
 set(dablin_gtk_sources

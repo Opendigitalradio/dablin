@@ -4,8 +4,9 @@ DABlin plays a DAB/DAB+ audio service – from a live transmission or from
 a stored ensemble recording (ETI-NI, or EDI AF with ETI). Both DAB (MP2)
 and DAB+ (AAC-LC, HE-AAC, HE-AAC v2) services are supported.
 
-The GTK GUI version in addition supports the data applications Dynamic
-Label and MOT Slideshow (if used by the selected service).
+The console version can print Dynamic Label (DLS) updates to stderr using
+`-T`. The GTK GUI version also displays Dynamic Label and additionally
+supports DL+ and MOT Slideshow (if used by the selected service).
 
 
 ## Screenshots
@@ -614,6 +615,11 @@ DAB/DAB+ services. It is planned to add support for further Program
 Aided Data (PAD) features.
 
 ### Dynamic Label Plus (DL+)
+
+The console version can print received Dynamic Label (DLS) text and clear
+events to `stderr` using `-T`. This can be used together with `-p`, which
+keeps the decoded PCM audio on `stdout`. The `-L` option enables loose PAD
+conformance when decoding labels.
 
 When in the GTK GUI version DL+ is enabled and DL+ objects are received,
 the DL+ window is shown. Some stations only transmit DUMMY objects - in
